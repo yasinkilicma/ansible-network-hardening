@@ -1,0 +1,53 @@
+# cisco_hardening.yaml – Cisco IOS Sicherheitshärtung
+# =====================================================
+# Wendet CIS-konforme Sicherheitseinstellungen auf alle
+# Cisco IOS Geräte im Inventar an.
+#
+# Voraussetzungen:
+#   - cisco.ios Collection installiert
+#   - SSH-Zugang mit privilege 15 oder enable-Passwort
+#
+# Tags:
+#   ssh       – SSH-Konfiguration und VTY-Zugang
+#   aaa       – Authentifizierung und Autorisierung
+#   banner    – Login-Banner
+#   passwords – Passwort-Richtlinien
+#   services  – Unnötige Dienste deaktivieren
+#   logging   – Syslog und lokales Logging
+#   ntp       – Zeitsynchronisation
+#   snmp      – SNMP v3 konfigurieren
+---
+- name: "Cisco IOS – CIS-konforme Härtung"
+  hosts: cisco_ios
+  gather_facts: false
+  connection: network_cli
+
+  pre_tasks:
+    - name: Geräteinformationen sammeln
+      cisco.ios.ios_facts:
+        gather_subset:
+          - "!all"
+          - "!min"
+          - config
+      tags: always
+
+    - name: Geräteversion anzeigen
+      ansible.builtin.debug:
+        msg: "Gerät: {{ ansible_net_hostname }} | IOS: {{ ansible_net_version | default('unbekannt') }}"
+      tags: always
+
+  roles:
+    - role: cisco_ios_hardening
+
+  post_tasks:
+    - name: Konfiguration speichern (write memory)
+      cisco.ios.ios_command:
+        commands:
+          - write memory
+      tags: always
+      register: save_ergebnis
+
+    - name: Speicherstatus ausgeben
+      ansible.builtin.debug:
+        msg: "Konfiguration gespeichert: {{ save_ergebnis.stdout[0] }}"
+      tags: always

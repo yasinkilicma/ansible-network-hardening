@@ -1,0 +1,25 @@
+# tasks/main.yaml – Einstiegspunkt der Cisco IOS Härtungsrolle
+# =============================================================
+# Lädt die einzelnen Aufgaben-Dateien in der richtigen Reihenfolge.
+# Die Aufteilung in separate Dateien verbessert die Lesbarkeit und
+# erlaubt das gezielte Ausführen einzelner Bereiche per Tag.
+---
+- name: "[Cisco] SSH-Härtung"
+  ansible.builtin.include_tasks: ssh_haertung.yaml
+  tags: [ssh, aaa]
+
+- name: "[Cisco] AAA-Konfiguration"
+  ansible.builtin.include_tasks: aaa_konfiguration.yaml
+  tags: [aaa]
+
+- name: "[Cisco] Unnötige Dienste deaktivieren"
+  ansible.builtin.include_tasks: dienste_deaktivieren.yaml
+  tags: [services]
+
+- name: "[Cisco] Logging konfigurieren"
+  ansible.builtin.include_tasks: logging_konfiguration.yaml
+  tags: [logging]
+
+- name: "[Cisco] SNMP v3 konfigurieren"
+  ansible.builtin.include_tasks: snmp_haertung.yaml
+  tags: [snmp]

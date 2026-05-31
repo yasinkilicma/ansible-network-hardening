@@ -1,0 +1,36 @@
+# group_vars/cisco_ios.yaml – Cisco IOS spezifische Variablen
+# ============================================================
+
+---
+# SSH-Einstellungen (CIS 1.1 / 1.2)
+ssh_version: 2
+ssh_timeout: 60           # Sekunden bis zum SSH-Timeout
+ssh_authentifizierungsversuche: 3  # Max. fehlgeschlagene Logins
+
+# Exec-Timeout auf VTY-Lines (CIS 1.3)
+# Format: Minuten Sekunden – 10 0 = 10 Minuten
+exec_timeout_minuten: 10
+exec_timeout_sekunden: 0
+
+# Passwort-Verschlüsselung
+password_min_laenge: 10
+
+# Logging-Konfiguration (CIS 6.x)
+logging_buffer_groesse: 16384    # Bytes für lokalen Log-Puffer
+logging_level: "informational"   # emergencies|alerts|critical|errors|warnings|notifications|informational|debugging
+
+# NTP-Authentifizierungsschlüssel (aus Vault laden in Produktion)
+ntp_auth_schluessel_id: 1
+ntp_auth_schluessel: "{{ vault_ntp_key | default('changeme') }}"
+
+# SNMP v3 Einstellungen (CIS 8.x)
+snmp_v3_gruppe: "NETZWERK-ADMINS"
+snmp_v3_benutzer: "snmp-monitor"
+snmp_v3_auth_protokoll: "SHA"      # MD5 ist unsicher, SHA verwenden
+snmp_v3_priv_protokoll: "AES128"   # DES ist unsicher, AES verwenden
+# Passwörter in Produktion aus ansible-vault laden:
+snmp_v3_auth_passwort: "{{ vault_snmp_auth | default('Auth@changeme1') }}"
+snmp_v3_priv_passwort: "{{ vault_snmp_priv | default('Priv@changeme1') }}"
+
+# CDP deaktivieren? (Cisco Discovery Protocol gibt Geräteinfos preis)
+cdp_global_deaktivieren: true

@@ -1,0 +1,76 @@
+# sshd_config – Gehärtete SSH-Daemon-Konfiguration
+# =================================================
+# Generiert durch Ansible (Rolle: linux_hardening)
+# Quelle: roles/linux_hardening/templates/sshd_config.j2
+# ACHTUNG: Manuelle Änderungen werden beim nächsten Ansible-Lauf überschrieben.
+
+# ── Grundeinstellungen ────────────────────────────────────────────────────────
+
+# SSH-Port (Standard: 22)
+Port {{ ssh_port }}
+
+# Nur IPv4 und IPv6 unterstützen
+AddressFamily any
+
+# ── Authentifizierung ─────────────────────────────────────────────────────────
+
+# CIS 5.2.4 – Root-Direktlogin verbieten
+# Root-Zugriff nur über su/sudo nach regulärer Anmeldung.
+PermitRootLogin {{ ssh_permit_root_login }}
+
+# CIS 5.2.11 – Nur Public-Key-Authentifizierung (kein Passwort)
+# Passwort-Authentifizierung ermöglicht Brute-Force-Angriffe.
+PasswordAuthentication {{ ssh_password_authentication }}
+PubkeyAuthentication yes
+
+# CIS 5.2.14 – Leere Passwörter verbieten
+PermitEmptyPasswords {{ ssh_permit_empty_passwords }}
+
+# CIS 5.2.10 – Maximale Anmeldeversuche begrenzen
+# Nach {{ ssh_max_auth_versuche }} Fehlversuchen wird die Verbindung getrennt.
+MaxAuthTries {{ ssh_max_auth_versuche }}
+
+# Anmeldezeit begrenzen: Verbindung wird nach {{ ssh_login_grace_time }}s getrennt
+# wenn die Anmeldung nicht abgeschlossen ist.
+LoginGraceTime {{ ssh_login_grace_time }}
+
+# ── Verbindungseinstellungen ──────────────────────────────────────────────────
+
+# Keepalive: Inaktive Verbindungen nach Timeout trennen
+# Verhindert "Geisterverbindungen" und gibt Ressourcen frei.
+ClientAliveInterval {{ ssh_client_alive_interval }}
+ClientAliveCountMax {{ ssh_client_alive_count }}
+
+# ── Sicherheitseinstellungen ──────────────────────────────────────────────────
+
+# CIS 5.2.6 – X11-Forwarding deaktivieren
+# X11-Forwarding öffnet eine Rückverbindung zum Client und kann
+# bei kompromittierten Servern den Client gefährden.
+X11Forwarding {{ ssh_x11_forwarding }}
+
+# CIS 5.2.15 – Benutzerumgebung nicht weiterleiten
+PermitUserEnvironment no
+
+# Bekannte Hosts-basierte Authentifizierung deaktivieren
+IgnoreRhosts yes
+HostbasedAuthentication no
+
+# DNS-Lookups deaktivieren (verhindert Verzögerungen bei fehlendem DNS)
+UseDNS {{ ssh_use_dns }}
+
+# ── Kryptografische Algorithmen (CIS 5.2.16) ─────────────────────────────────
+# Schwache Algorithmen (RC4, DES, MD5) sind ausgeschlossen.
+
+Ciphers {{ ssh_erlaubte_ciphers | join(',') }}
+MACs {{ ssh_erlaubte_macs | join(',') }}
+KexAlgorithms {{ ssh_erlaubte_kex_algorithmen | join(',') }}
+
+# ── Banner ───────────────────────────────────────────────────────────────────
+
+# CIS 1.7.1 – Warnhinweis vor der Anmeldung anzeigen
+Banner /etc/issue.net
+
+# ── Subsysteme ───────────────────────────────────────────────────────────────
+
+# SFTP aktivieren (sicherer Ersatz für FTP)
+Subsystem sftp /usr/lib/openssh/sftp-server

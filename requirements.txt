@@ -1,0 +1,4 @@
+# Python-Pakete
+ansible>=8.0          # Ansible Core + Module
+ansible-lint>=6.0     # Playbook-Qualitätsprüfung
+paramiko>=3.0         # SSH-Verbindungen (Ansible-Abhängigkeit)

@@ -1,0 +1,8 @@
+# Ansible-Galaxy-Kollektionen
+# Installation: ansible-galaxy collection install -r requirements.yaml
+---
+collections:
+  - name: cisco.ios          # Cisco IOS Module (ios_config, ios_command, ios_facts)
+    version: ">=4.0.0"
+  - name: ansible.netcommon  # Gemeinsame Netzwerk-Module
+    version: ">=5.0.0"

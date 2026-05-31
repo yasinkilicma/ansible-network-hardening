@@ -1,0 +1,35 @@
+# group_vars/all.yaml – Gemeinsame Variablen für alle Hosts
+# ==========================================================
+# Diese Variablen gelten für jede Gruppe und jeden Host.
+# Gruppenspezifische Variablen (cisco_ios.yaml, linux.yaml) überschreiben
+# diese Werte, falls nötig.
+
+---
+# NTP-Server für Zeitsynchro (wichtig für Log-Korrelation)
+ntp_server_primaer: "192.168.1.254"
+ntp_server_sekundaer: "192.168.1.253"
+
+# Syslog-Server für zentrale Protokollierung
+syslog_server: "192.168.1.200"
+syslog_port: 514
+
+# DNS-Server
+dns_server_1: "192.168.1.252"
+dns_server_2: "8.8.8.8"
+
+# Kontaktdaten für SNMP sysContact
+snmp_kontakt: "noc@firma.de"
+snmp_standort: "Rechenzentrum Frankfurt"
+
+# Erlaubte Management-Netzwerke (für ACLs und Firewall-Regeln)
+management_netzwerke:
+  - "192.168.100.0/24"   # Management-VLAN
+  - "10.10.0.0/16"       # VPN-Zugang
+
+# Login-Banner Text (erscheint vor der Anmeldung)
+banner_text: |
+  *************************************************************
+  *  ACHTUNG: Autorisierter Zugang nur fuer befugte Personen  *
+  *  Unbefugter Zugriff wird strafrechtlich verfolgt          *
+  *  Alle Aktivitaeten werden protokolliert                   *
+  *************************************************************

@@ -1,0 +1,51 @@
+# defaults/main.yaml – Standardwerte für die Cisco IOS Härtungsrolle
+# ===================================================================
+# Diese Werte werden verwendet, wenn keine Überschreibung in
+# group_vars oder host_vars vorhanden ist.
+# Reihenfolge der Variablenpriorität (niedrig → hoch):
+#   defaults → group_vars/all → group_vars/<gruppe> → host_vars
+---
+
+# SSH-Einstellungen
+ssh_version: 2
+ssh_timeout: 60
+ssh_authentifizierungsversuche: 3
+
+# VTY-Einstellungen
+exec_timeout_minuten: 10
+exec_timeout_sekunden: 0
+vty_leitungen_start: 0
+vty_leitungen_ende: 15
+
+# AAA
+aaa_aktivieren: true
+
+# Passwörter
+password_min_laenge: 10
+
+# Logging
+logging_buffer_groesse: 16384
+logging_level: "informational"
+
+# NTP
+ntp_server_primaer: "192.168.1.254"
+ntp_server_sekundaer: "192.168.1.253"
+ntp_auth_schluessel_id: 1
+ntp_auth_schluessel: "changeme"
+
+# SNMP
+snmp_v3_gruppe: "NETZWERK-ADMINS"
+snmp_v3_benutzer: "snmp-monitor"
+snmp_v3_auth_protokoll: "SHA"
+snmp_v3_priv_protokoll: "AES 128"
+snmp_v3_auth_passwort: "Auth@changeme1"
+snmp_v3_priv_passwort: "Priv@changeme1"
+snmp_kontakt: "admin@firma.de"
+snmp_standort: "Rechenzentrum"
+
+# CDP global deaktivieren
+cdp_global_deaktivieren: true
+
+# Syslog
+syslog_server: "192.168.1.200"
+syslog_port: 514

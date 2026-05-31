@@ -1,0 +1,81 @@
+# dienste_deaktivieren.yaml – Unnötige Cisco IOS Dienste deaktivieren
+# ====================================================================
+# CIS 5.x – Angriffsfläche durch Deaktivierung ungenutzter Dienste reduzieren
+#
+# Angreifer nutzen aktivierte Dienste als Einstiegspunkte.
+# Das Prinzip 'Minimal Footprint' besagt: Nur das aktivieren,
+# was wirklich benötigt wird.
+---
+
+# CIS 5.1 – TCP/UDP Small Servers deaktivieren
+# Diese Legacy-Dienste (echo, discard, daytime, chargen) werden
+# nicht mehr benötigt und können für Amplification-Angriffe missbraucht werden.
+- name: "CIS 5.1 | TCP/UDP Small Servers deaktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "no service tcp-small-servers"
+      - "no service udp-small-servers"
+  tags: services
+
+# CIS 5.2 – Finger-Dienst deaktivieren
+# Der Finger-Dienst (Port 79) gibt Informationen über angemeldete
+# Benutzer preis – ein Datenleck für Angreifer.
+- name: "CIS 5.2 | Finger-Dienst deaktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "no service finger"
+  tags: services
+
+# CIS 5.3 – HTTP-Server deaktivieren
+# Der eingebaute Cisco HTTP-Server ermöglicht Web-basiertes Management.
+# Ohne HTTPS ist die Kommunikation unverschlüsselt. Empfehlung:
+# HTTP deaktivieren, HTTPS nur bei Bedarf aktivieren.
+- name: "CIS 5.3 | HTTP-Server deaktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "no ip http server"
+  tags: services
+
+# CIS 5.4 – IP Source Routing deaktivieren
+# Source Routing erlaubt dem Absender, den Routingpfad vorzugeben.
+# Dies kann für Spoofing- und Man-in-the-Middle-Angriffe missbraucht werden.
+- name: "CIS 5.4 | IP Source Routing deaktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "no ip source-route"
+  tags: services
+
+# CIS 5.5 – BOOTP-Server deaktivieren
+# BOOTP ist ein veraltetes Protokoll für die Netzwerkkonfiguration von Clients.
+# Auf Routern wird es selten benötigt.
+- name: "CIS 5.5 | BOOTP-Server deaktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "no ip bootp server"
+  ignore_errors: true  # Auf manchen IOS-Versionen nicht verfügbar
+  tags: services
+
+# CIS 5.6 – CDP global deaktivieren (optional)
+# CDP (Cisco Discovery Protocol) gibt Informationen über Gerätetyp,
+# IOS-Version und IP-Adressen an direkte Nachbarn preis.
+# In sicheren Umgebungen deaktivieren, falls nicht für Netzwerkmanagement benötigt.
+- name: "CIS 5.6 | CDP global deaktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "no cdp run"
+  when: cdp_global_deaktivieren | bool
+  tags: services
+
+# NTP Konfiguration
+# Korrekte Zeitstempel sind essenziell für Log-Korrelation und Forensik.
+# Ohne NTP können Logs aus verschiedenen Geräten nicht zuverlässig
+# zusammengeführt werden.
+- name: "CIS 7.1 | NTP-Server konfigurieren"
+  cisco.ios.ios_config:
+    lines:
+      - "ntp authenticate"
+      - "ntp authentication-key {{ ntp_auth_schluessel_id }} md5 {{ ntp_auth_schluessel }}"
+      - "ntp trusted-key {{ ntp_auth_schluessel_id }}"
+      - "ntp server {{ ntp_server_primaer }} key {{ ntp_auth_schluessel_id }}"
+      - "ntp server {{ ntp_server_sekundaer }} key {{ ntp_auth_schluessel_id }}"
+  tags: [services, ntp]

@@ -1,0 +1,66 @@
+# ssh_haertung.yaml – SSH-Daemon Härtung für Linux
+# =================================================
+# Implementiert CIS Linux Benchmark:
+#   CIS 5.2.1  – SSH-Protokollversion 2
+#   CIS 5.2.4  – Root-Login deaktivieren
+#   CIS 5.2.5  – RSA-Authentifizierung aktivieren
+#   CIS 5.2.6  – X11-Forwarding deaktivieren
+#   CIS 5.2.10 – MaxAuthTries begrenzen
+#   CIS 5.2.14 – Leere Passwörter verbieten
+#   CIS 5.2.16 – Schwache Ciphers deaktivieren
+#
+# Funktionsweise:
+#   Die sshd_config wird aus einem Jinja2-Template generiert.
+#   Alle Einstellungen stammen aus den Variablen (defaults/main.yaml
+#   oder group_vars/linux.yaml). Nach Änderung wird sshd neu geladen.
+---
+
+# Backup der bestehenden SSH-Konfiguration
+- name: "Backup der aktuellen sshd_config erstellen"
+  ansible.builtin.copy:
+    src: /etc/ssh/sshd_config
+    dest: "/etc/ssh/sshd_config.backup_{{ ansible_date_time.date }}"
+    remote_src: true
+    mode: '0600'
+  tags: ssh
+
+# Neue sshd_config aus Template deployen
+- name: "CIS 5.2.x | sshd_config aus gehärtetem Template deployen"
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: '0600'
+    validate: "/usr/sbin/sshd -t -f %s"  # Syntax vor Deploy prüfen!
+  notify: SSH-Dienst neu laden
+  tags: ssh
+
+# SSH-Host-Keys prüfen (schwache Keys entfernen)
+- name: "Schwache SSH-Host-Keys (DSA) entfernen"
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - /etc/ssh/ssh_host_dsa_key
+    - /etc/ssh/ssh_host_dsa_key.pub
+  tags: ssh
+
+# Login-Banner für SSH setzen
+- name: "CIS 1.7.1 | SSH-Login-Banner setzen (/etc/issue.net)"
+  ansible.builtin.template:
+    src: issue_banner.j2
+    dest: /etc/issue.net
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [ssh, banner]
+
+- name: "CIS 1.7.2 | Lokalen Login-Banner setzen (/etc/issue)"
+  ansible.builtin.template:
+    src: issue_banner.j2
+    dest: /etc/issue
+    owner: root
+    group: root
+    mode: '0644'
+  tags: [ssh, banner]

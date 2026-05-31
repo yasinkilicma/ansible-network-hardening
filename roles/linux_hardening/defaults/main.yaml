@@ -1,0 +1,51 @@
+# defaults/main.yaml – Standardwerte für die Linux-Härtungsrolle
+# ===============================================================
+---
+
+# SSH-Einstellungen
+ssh_port: 22
+ssh_max_auth_versuche: 4
+ssh_login_grace_time: 60
+ssh_client_alive_interval: 300
+ssh_client_alive_count: 2
+ssh_x11_forwarding: "no"
+ssh_permit_root_login: "no"
+ssh_password_authentication: "no"
+ssh_permit_empty_passwords: "no"
+ssh_use_dns: "no"
+
+# Erlaubte Algorithmen (schwache ausgeschlossen)
+ssh_erlaubte_ciphers:
+  - "chacha20-poly1305@openssh.com"
+  - "aes256-gcm@openssh.com"
+  - "aes128-gcm@openssh.com"
+  - "aes256-ctr"
+  - "aes192-ctr"
+  - "aes128-ctr"
+
+ssh_erlaubte_macs:
+  - "hmac-sha2-256-etm@openssh.com"
+  - "hmac-sha2-512-etm@openssh.com"
+  - "hmac-sha2-256"
+  - "hmac-sha2-512"
+
+ssh_erlaubte_kex_algorithmen:
+  - "curve25519-sha256"
+  - "curve25519-sha256@libssh.org"
+  - "diffie-hellman-group14-sha256"
+  - "diffie-hellman-group16-sha512"
+
+# Firewall
+ufw_ssh_erlauben: true
+ufw_zusaetzliche_ports:
+  - { port: 22,  proto: tcp, kommentar: "SSH" }
+
+# Automatische Updates
+auto_updates_aktivieren: true
+auto_updates_nur_sicherheit: true
+
+# sysctl-Parameter
+sysctl_ip_forwarding: "0"         # IP-Weiterleitung aus (kein Router)
+sysctl_rp_filter: "1"             # Reverse Path Filter ein
+sysctl_icmp_redirects: "0"        # ICMP-Redirects ignorieren
+sysctl_log_martians: "1"          # Martian-Pakete protokollieren

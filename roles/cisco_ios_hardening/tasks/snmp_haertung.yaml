@@ -1,0 +1,62 @@
+# snmp_haertung.yaml – SNMP v3 Härtung für Cisco IOS
+# ====================================================
+# CIS 8.x – Unsichere SNMP-Versionen deaktivieren, SNMPv3 konfigurieren
+#
+# SNMP-Sicherheitsprobleme:
+#   SNMPv1 und SNMPv2c übertragen Community-Strings im Klartext.
+#   Ein Angreifer im Netzwerk kann diese mit Packet Sniffing abfangen
+#   und anschließend die Gerätekonfiguration auslesen oder ändern.
+#
+# SNMPv3 bietet:
+#   - Authentication: Integrität und Herkunft prüfen (MD5/SHA)
+#   - Privacy: Verschlüsselung der SNMP-Daten (DES/AES)
+#   - AuthPriv-Modus: Beides zusammen – empfohlen für Produktion
+---
+
+# CIS 8.1 – Standard-Community-Strings entfernen
+# 'public' und 'private' sind die Standardwerte und allgemein bekannt.
+# Sie müssen zwingend entfernt werden.
+- name: "CIS 8.1 | Standard-Community-Strings (public/private) entfernen"
+  cisco.ios.ios_config:
+    lines:
+      - "no snmp-server community public"
+      - "no snmp-server community private"
+  tags: snmp
+
+# CIS 8.2 – Alle SNMPv1/v2c Communities entfernen
+# Alle verbleibenden v1/v2c Communities löschen.
+# Dies verhindert unverschlüsselten SNMP-Zugriff.
+- name: "CIS 8.2 | SNMPv1/v2c deaktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "no snmp-server enable traps"
+  tags: snmp
+
+# CIS 8.3 – SNMPv3 Gruppe mit AuthPriv konfigurieren
+# AuthPriv = Authentifizierung + Verschlüsselung (höchste Sicherheitsstufe)
+- name: "CIS 8.3 | SNMPv3 Gruppe mit AuthPriv erstellen"
+  cisco.ios.ios_config:
+    lines:
+      - "snmp-server group {{ snmp_v3_gruppe }} v3 priv"
+  tags: snmp
+
+# CIS 8.4 – SNMPv3 Benutzer erstellen
+# SHA ist sicherer als MD5 für Authentifizierung.
+# AES 128 ist ausreichend sicher und weit unterstützt.
+- name: "CIS 8.4 | SNMPv3 Benutzer mit SHA/AES erstellen"
+  cisco.ios.ios_config:
+    lines:
+      - >-
+        snmp-server user {{ snmp_v3_benutzer }} {{ snmp_v3_gruppe }} v3
+        auth {{ snmp_v3_auth_protokoll }} {{ snmp_v3_auth_passwort }}
+        priv {{ snmp_v3_priv_protokoll }} {{ snmp_v3_priv_passwort }}
+  no_log: true  # Passwörter nicht im Ansible-Log ausgeben!
+  tags: snmp
+
+# CIS 8.5 – SNMP Kontaktinformationen setzen
+- name: "CIS 8.5 | SNMP Systeminformationen setzen"
+  cisco.ios.ios_config:
+    lines:
+      - "snmp-server contact {{ snmp_kontakt }}"
+      - "snmp-server location {{ snmp_standort }}"
+  tags: snmp

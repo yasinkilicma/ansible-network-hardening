@@ -1,0 +1,39 @@
+# linux_hardening.yaml – Linux-Server Sicherheitshärtung
+# ========================================================
+# Wendet CIS-konforme Sicherheitseinstellungen auf alle
+# Linux-Server im Inventar an.
+#
+# Unterstützte Distributionen:
+#   - Debian 10/11/12
+#   - Ubuntu 20.04/22.04/24.04 LTS
+#   - RHEL/CentOS 7/8/9
+#
+# Tags:
+#   ssh       – SSH-Daemon-Konfiguration
+#   firewall  – UFW Firewall-Regeln
+#   sysctl    – Kernel-Parameter
+#   banner    – Systemhinweistexte
+#   updates   – Automatische Sicherheitsupdates
+---
+- name: "Linux – CIS-konforme Härtung"
+  hosts: linux
+  gather_facts: true
+
+  pre_tasks:
+    - name: Betriebssystem anzeigen
+      ansible.builtin.debug:
+        msg: "Host: {{ inventory_hostname }} | OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+      tags: always
+
+  roles:
+    - role: linux_hardening
+
+  post_tasks:
+    - name: Geänderte Dienste neu starten
+      ansible.builtin.service:
+        name: "{{ item }}"
+        state: restarted
+      loop:
+        - ssh
+      when: ansible_os_family in ['Debian', 'RedHat']
+      tags: ssh

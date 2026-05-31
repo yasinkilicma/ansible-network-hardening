@@ -1,0 +1,91 @@
+# ssh_haertung.yaml – SSH- und VTY-Härtung für Cisco IOS
+# =======================================================
+# Implementiert CIS Cisco IOS Benchmark:
+#   CIS 1.1 – SSH Version 2 erzwingen
+#   CIS 1.2 – SSH-Timeout und maximale Anmeldeversuche begrenzen
+#   CIS 1.3 – Exec-Timeout auf VTY-Lines setzen
+#   CIS 1.4 – Telnet auf VTY-Lines deaktivieren
+#   CIS 3.1 – Login-Banner setzen
+#   CIS 4.1 – Service password-encryption aktivieren
+#   CIS 4.2 – Minimale Passwortlänge
+---
+
+# CIS 1.1 – SSH Version 2 erzwingen
+# SSHv1 hat bekannte kryptografische Schwächen und darf nicht verwendet werden.
+- name: "CIS 1.1 | SSH-Version 2 erzwingen"
+  cisco.ios.ios_config:
+    lines:
+      - "ip ssh version {{ ssh_version }}"
+  tags: ssh
+
+# CIS 1.2 – SSH-Timeout begrenzen
+# Lange Timeouts ermöglichen Brute-Force-Angriffe über längere Zeiträume.
+- name: "CIS 1.2 | SSH-Authentifizierungs-Timeout setzen"
+  cisco.ios.ios_config:
+    lines:
+      - "ip ssh time-out {{ ssh_timeout }}"
+      - "ip ssh authentication-retries {{ ssh_authentifizierungsversuche }}"
+  tags: ssh
+
+# CIS 1.3 – Exec-Timeout auf VTY-Lines
+# Inaktive SSH-Sitzungen werden nach dem Timeout automatisch getrennt.
+# Verhindert, dass ungesperrte Konsolen als Einfallstor dienen.
+- name: "CIS 1.3 | Exec-Timeout auf VTY-Lines setzen"
+  cisco.ios.ios_config:
+    parents:
+      - "line vty {{ vty_leitungen_start }} {{ vty_leitungen_ende }}"
+    lines:
+      - "exec-timeout {{ exec_timeout_minuten }} {{ exec_timeout_sekunden }}"
+  tags: ssh
+
+# CIS 1.4 – Nur SSH auf VTY-Lines erlauben
+# 'transport input ssh' deaktiviert Telnet auf den VTY-Leitungen.
+# Telnet überträgt Passwörter im Klartext und darf nicht verwendet werden.
+- name: "CIS 1.4 | Nur SSH auf VTY-Lines erlauben (Telnet deaktivieren)"
+  cisco.ios.ios_config:
+    parents:
+      - "line vty {{ vty_leitungen_start }} {{ vty_leitungen_ende }}"
+    lines:
+      - "transport input ssh"
+      - "logging synchronous"
+  tags: ssh
+
+# CIS 1.5 – Console-Timeout
+# Auch die physische Konsolenschnittstelle bekommt einen Timeout.
+- name: "CIS 1.5 | Exec-Timeout auf Console-Line setzen"
+  cisco.ios.ios_config:
+    parents:
+      - "line con 0"
+    lines:
+      - "exec-timeout {{ exec_timeout_minuten }} {{ exec_timeout_sekunden }}"
+      - "logging synchronous"
+  tags: ssh
+
+# CIS 3.1 – Login-Banner
+# Der Banner erscheint vor der Anmeldung und informiert über
+# den autorisierten Zugriff. Er ist rechtlich wichtig bei unbefugtem Zugriff.
+- name: "CIS 3.1 | Login-Banner aus Template setzen"
+  cisco.ios.ios_banner:
+    banner: login
+    text: "{{ lookup('template', 'login_banner.j2') }}"
+    state: present
+  tags: [ssh, banner]
+
+# CIS 4.1 – Service password-encryption
+# Verschlüsselt alle im Klartext gespeicherten Passwörter in der
+# Running-Config mit einem schwachen, reversiblen Typ-7-Algorithmus.
+# WICHTIG: Kein Ersatz für starke Passwörter – nur ein zusätzlicher
+# Schutz gegen zufälliges Ablesen der Konfiguration.
+- name: "CIS 4.1 | Service password-encryption aktivieren"
+  cisco.ios.ios_config:
+    lines:
+      - "service password-encryption"
+  tags: passwords
+
+# CIS 4.2 – Minimale Passwortlänge
+# Kurze Passwörter sind anfälliger für Brute-Force-Angriffe.
+- name: "CIS 4.2 | Minimale Passwortlänge setzen"
+  cisco.ios.ios_config:
+    lines:
+      - "security passwords min-length {{ password_min_laenge }}"
+  tags: passwords

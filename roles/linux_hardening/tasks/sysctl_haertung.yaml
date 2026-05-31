@@ -1,0 +1,78 @@
+# sysctl_haertung.yaml – Linux Kernel-Parameter härten
+# =====================================================
+# CIS 3.x – Netzwerk-Kernel-Parameter für erhöhte Sicherheit
+#
+# sysctl steuert Kernel-Parameter zur Laufzeit.
+# Die Einstellungen werden in /etc/sysctl.d/ dauerhaft gespeichert
+# und überleben einen Neustart.
+---
+
+# CIS 3.1.1 – IP-Weiterleitung deaktivieren
+# Server sollen keine Pakete zwischen Interfaces weiterleiten.
+# Nur Router benötigen diese Funktion.
+- name: "CIS 3.1.1 | IPv4 IP-Forwarding deaktivieren"
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: "{{ sysctl_ip_forwarding }}"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-cis-haertung.conf
+    reload: true
+  tags: sysctl
+
+# CIS 3.2.1 – Reverse Path Filter aktivieren
+# Verhindert IP-Spoofing: Pakete von unerwarteten Interfaces werden verworfen.
+- name: "CIS 3.2.1 | Reverse Path Filter aktivieren"
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "{{ sysctl_rp_filter }}"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-cis-haertung.conf
+    reload: true
+  loop:
+    - net.ipv4.conf.all.rp_filter
+    - net.ipv4.conf.default.rp_filter
+  tags: sysctl
+
+# CIS 3.2.2 – ICMP-Redirects ignorieren
+# ICMP-Redirects können genutzt werden, um den Routing-Table zu manipulieren
+# und Datenverkehr umzuleiten (Man-in-the-Middle).
+- name: "CIS 3.2.2 | ICMP-Redirects ignorieren"
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "{{ sysctl_icmp_redirects }}"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-cis-haertung.conf
+    reload: true
+  loop:
+    - net.ipv4.conf.all.accept_redirects
+    - net.ipv4.conf.default.accept_redirects
+    - net.ipv4.conf.all.secure_redirects
+    - net.ipv4.conf.default.secure_redirects
+  tags: sysctl
+
+# CIS 3.3.1 – Martian-Pakete protokollieren
+# Martian-Pakete = Pakete mit unmöglicher Quelladresse.
+# Ihr Auftreten deutet auf IP-Spoofing oder Fehlkonfigurationen hin.
+- name: "CIS 3.3.1 | Martian-Pakete protokollieren"
+  ansible.posix.sysctl:
+    name: "{{ item }}"
+    value: "{{ sysctl_log_martians }}"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-cis-haertung.conf
+    reload: true
+  loop:
+    - net.ipv4.conf.all.log_martians
+    - net.ipv4.conf.default.log_martians
+  tags: sysctl
+
+# CIS 3.4.1 – TCP SYN Cookies aktivieren
+# Schutz gegen SYN-Flood-Angriffe (einfache DoS-Variante).
+# SYN Cookies verhindern, dass der SYN-Queue erschöpft wird.
+- name: "CIS 3.4.1 | TCP SYN Cookies aktivieren"
+  ansible.posix.sysctl:
+    name: net.ipv4.tcp_syncookies
+    value: "1"
+    state: present
+    sysctl_file: /etc/sysctl.d/99-cis-haertung.conf
+    reload: true
+  tags: sysctl

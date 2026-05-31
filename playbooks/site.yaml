@@ -1,0 +1,27 @@
+# site.yaml – Haupt-Playbook
+# ==========================
+# Dieses Playbook härtet alle Geräte im Inventar:
+#   1. Cisco IOS Netzwerkgeräte
+#   2. Linux-Server
+#
+# Ausführung:
+#   ansible-playbook playbooks/site.yaml
+#   ansible-playbook playbooks/site.yaml --check    (Dry-Run)
+#   ansible-playbook playbooks/site.yaml --tags ssh (nur SSH-Härtung)
+---
+- name: "Gesamthärtung – Alle Geräte"
+  hosts: all
+  gather_facts: false
+
+  pre_tasks:
+    # Vor der Härtung: Erreichbarkeit prüfen
+    - name: Verbindung zum Host prüfen
+      ansible.builtin.wait_for_connection:
+        timeout: 10
+      tags: always
+
+# Cisco IOS Härtung importieren
+- ansible.builtin.import_playbook: cisco_hardening.yaml
+
+# Linux Härtung importieren
+- ansible.builtin.import_playbook: linux_hardening.yaml

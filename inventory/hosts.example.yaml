@@ -1,0 +1,69 @@
+# hosts.example.yaml – Beispiel-Inventar
+# ========================================
+# Als 'hosts.yaml' kopieren und mit echten IP-Adressen befüllen.
+# hosts.yaml ist in .gitignore eingetragen – Zugangsdaten
+# niemals ins Repository einchecken!
+#
+# Verwendung:
+#   ansible-playbook playbooks/site.yaml -i inventory/hosts.yaml
+
+---
+all:
+  children:
+
+    # ── Cisco IOS Geräte ──────────────────────────────────────────
+    cisco_ios:
+      vars:
+        # Ansible-Verbindungsparameter für Cisco IOS
+        ansible_connection: network_cli
+        ansible_network_os: cisco.ios.ios
+        ansible_user: admin
+        ansible_password: "{{ vault_cisco_password }}"
+        ansible_become: true
+        ansible_become_method: enable
+        ansible_become_password: "{{ vault_cisco_enable }}"
+
+      hosts:
+        core-router-01:
+          ansible_host: 192.168.1.1
+          standort: "Serverraum EG"
+
+        core-switch-01:
+          ansible_host: 192.168.1.10
+          standort: "Serverraum EG, Rack A"
+
+        core-switch-02:
+          ansible_host: 192.168.1.11
+          standort: "Serverraum EG, Rack B"
+
+        access-switch-01:
+          ansible_host: 192.168.2.1
+          standort: "Büro OG"
+
+    # ── Linux-Server ─────────────────────────────────────────────
+    linux:
+      vars:
+        ansible_connection: ssh
+        ansible_user: ubuntu
+        ansible_ssh_private_key_file: ~/.ssh/id_rsa
+        ansible_become: true
+        ansible_become_method: sudo
+
+      children:
+        # Debian/Ubuntu-Server
+        debian:
+          hosts:
+            server-01:
+              ansible_host: 192.168.1.30
+              os_familie: debian
+
+            server-02:
+              ansible_host: 192.168.1.31
+              os_familie: debian
+
+        # RHEL/CentOS-Server
+        rhel:
+          hosts:
+            server-03:
+              ansible_host: 192.168.1.32
+              os_familie: rhel

@@ -1,0 +1,42 @@
+# group_vars/linux.yaml – Linux-spezifische Variablen
+# =====================================================
+
+---
+# SSH-Daemon-Einstellungen (CIS 5.2.x)
+ssh_port: 22
+ssh_max_auth_versuche: 4
+ssh_login_grace_time: 60       # Sekunden für Anmeldevorgang
+ssh_client_alive_interval: 300 # Sekunden bis Keepalive gesendet wird
+ssh_client_alive_count: 2      # Anzahl unbeantworteter Keepalives bis Trennung
+
+# Erlaubte SSH-Algorithmen (schwache Cipher ausgeschlossen)
+ssh_erlaubte_ciphers:
+  - "chacha20-poly1305@openssh.com"
+  - "aes256-gcm@openssh.com"
+  - "aes128-gcm@openssh.com"
+  - "aes256-ctr"
+  - "aes192-ctr"
+  - "aes128-ctr"
+
+ssh_erlaubte_macs:
+  - "hmac-sha2-256-etm@openssh.com"
+  - "hmac-sha2-512-etm@openssh.com"
+  - "hmac-sha2-256"
+  - "hmac-sha2-512"
+
+ssh_erlaubte_kex_algorithmen:
+  - "curve25519-sha256"
+  - "curve25519-sha256@libssh.org"
+  - "diffie-hellman-group14-sha256"
+  - "diffie-hellman-group16-sha512"
+
+# Firewall (UFW)
+ufw_ssh_erlauben: true
+ufw_zusaetzliche_ports:
+  - { port: 80,  proto: tcp, kommentar: "HTTP" }
+  - { port: 443, proto: tcp, kommentar: "HTTPS" }
+  - { port: 161, proto: udp, kommentar: "SNMP" }
+
+# Automatische Sicherheitsupdates
+auto_updates_aktivieren: true
+auto_updates_nur_sicherheit: true   # Nur Security-Updates automatisch

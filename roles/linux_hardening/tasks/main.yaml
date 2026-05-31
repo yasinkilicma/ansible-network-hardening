@@ -1,0 +1,14 @@
+# tasks/main.yaml – Einstiegspunkt der Linux-Härtungsrolle
+# =========================================================
+---
+- name: "[Linux] SSH-Daemon härten"
+  ansible.builtin.include_tasks: ssh_haertung.yaml
+  tags: ssh
+
+- name: "[Linux] Firewall konfigurieren"
+  ansible.builtin.include_tasks: firewall_konfiguration.yaml
+  tags: firewall
+
+- name: "[Linux] Kernel-Parameter härten"
+  ansible.builtin.include_tasks: sysctl_haertung.yaml
+  tags: sysctl
