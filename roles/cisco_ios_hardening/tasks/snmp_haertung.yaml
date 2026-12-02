@@ -24,12 +24,26 @@
   tags: snmp
 
 # CIS 8.2 – Alle SNMPv1/v2c Communities entfernen
-# Alle verbleibenden v1/v2c Communities löschen.
-# Dies verhindert unverschlüsselten SNMP-Zugriff.
-- name: "CIS 8.2 | SNMPv1/v2c deaktivieren"
+# Nicht nur public/private: jede konfigurierte Community wird aus der
+# Running-Config gelesen und einzeln entfernt. Danach ist nur noch SNMPv3 aktiv.
+- name: "CIS 8.2 | Vorhandene SNMPv1/v2c-Communities ermitteln"
+  cisco.ios.ios_command:
+    commands:
+      - "show running-config | include ^snmp-server community"
+  register: snmp_communities
+  changed_when: false
+  no_log: true  # Community-Strings sind Zugangsdaten
+  tags: snmp
+
+- name: "CIS 8.2 | Alle SNMPv1/v2c-Communities entfernen"
   cisco.ios.ios_config:
-    lines:
-      - "no snmp-server enable traps"
+    lines: >-
+      {{ snmp_communities.stdout_lines[0]
+         | select('match', '^snmp-server community ')
+         | map('regex_replace', '^snmp-server community (\\S+).*$', 'no snmp-server community \\1')
+         | list }}
+  when: snmp_communities.stdout_lines[0] | select('match', '^snmp-server community ') | list | length > 0
+  no_log: true
   tags: snmp
 
 # CIS 8.3 – SNMPv3 Gruppe mit AuthPriv konfigurieren

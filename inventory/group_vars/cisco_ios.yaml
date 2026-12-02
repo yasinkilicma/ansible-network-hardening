@@ -27,7 +27,7 @@ ntp_auth_schluessel: "{{ vault_ntp_key | default('changeme') }}"
 snmp_v3_gruppe: "NETZWERK-ADMINS"
 snmp_v3_benutzer: "snmp-monitor"
 snmp_v3_auth_protokoll: "SHA"      # MD5 ist unsicher, SHA verwenden
-snmp_v3_priv_protokoll: "AES128"   # DES ist unsicher, AES verwenden
+snmp_v3_priv_protokoll: "aes 128"  # IOS-Syntax "priv aes 128"; DES ist unsicher
 # Passwörter in Produktion aus ansible-vault laden:
 snmp_v3_auth_passwort: "{{ vault_snmp_auth | default('Auth@changeme1') }}"
 snmp_v3_priv_passwort: "{{ vault_snmp_priv | default('Priv@changeme1') }}"
